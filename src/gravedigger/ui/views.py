@@ -246,6 +246,37 @@ GRAPH_LEGEND: tuple[tuple[str, str, str], ...] = (
 )
 
 
+PLAIN_NAME: Mapping[str, str] = MappingProxyType(
+    {
+        "f_units": "Units used",
+        "f_enrg_chg": "Energy charge",
+        "f_fix_chg": "Fixed charge",
+        "f_fpa": "Fuel price adjustment",
+        "p_taxes": "Duty and GST",
+        "f_due_dt": "Due date",
+        "f_lps": "Late payment surcharge",
+        "p_gen_bill": "Make the bill",
+    }
+)
+
+
+def panel_title(unit: str, n_rules: int) -> str:
+    """Autopsy panel title: ``<unit> · <plain name> · <n> rule(s)``."""
+    name = PLAIN_NAME.get(unit, unit)
+    word = "rule" if n_rules == 1 else "rules"
+    return f"{unit} · {name} · {n_rules} {word}"
+
+
+def legend_row_html() -> str:
+    """The graph colour key as one row of small coloured labels."""
+    items = "".join(
+        f'<span style="display:inline-block;white-space:nowrap;margin:0 1.2rem 0.4rem 0">'
+        f"{pill_html(name, colour)} {html.escape(meaning)}</span>"
+        for name, colour, meaning in GRAPH_LEGEND
+    )
+    return f'<div style="font-size:0.8rem;line-height:1.8">{items}</div>'
+
+
 @dataclass(frozen=True)
 class Headline:
     """The three big numbers at the top of the page."""

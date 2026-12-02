@@ -6,7 +6,6 @@ database, no LLM call and no API key.
 
 from __future__ import annotations
 
-import html
 import sys
 from pathlib import Path
 
@@ -22,7 +21,6 @@ import streamlit as st  # noqa: E402
 from gravedigger.ui.views import (  # noqa: E402
     CI_BADGE_URL,
     CI_WORKFLOW_URL,
-    GRAPH_LEGEND,
     STATIC_NOTE,
     TAGLINE,
     autopsy_cards,
@@ -34,8 +32,10 @@ from gravedigger.ui.views import (  # noqa: E402
     headline,
     hunt_headline,
     legacy_source,
+    legend_row_html,
     load_units,
     md_escape,
+    panel_title,
     pill_html,
     python_source,
     run_hunt,
@@ -70,7 +70,7 @@ def _header() -> None:
 def _tab_autopsy() -> None:
     st.markdown(AUTOPSY_INTRO)
     for card in autopsy_cards():
-        with st.expander(card.unit):
+        with st.expander(panel_title(card.unit, len(card.rules))):
             if card.source == "static":
                 st.caption(STATIC_NOTE)
             st.markdown(md_escape(card.summary))
@@ -95,14 +95,8 @@ def _tab_autopsy() -> None:
 
 def _tab_graph() -> None:
     st.markdown(GRAPH_INTRO)
-    left, right = st.columns([4, 1])
-    left.graphviz_chart(graph_dot())
-    right.markdown("**Colour key**")
-    for name, colour, meaning in GRAPH_LEGEND:
-        right.markdown(
-            pill_html(name, colour) + " " + html.escape(meaning),
-            unsafe_allow_html=True,
-        )
+    st.graphviz_chart(graph_dot(), use_container_width=False)
+    st.markdown(legend_row_html(), unsafe_allow_html=True)
 
 
 def _tab_resurrect() -> None:
@@ -130,11 +124,14 @@ def _show_hunt(which: str) -> None:
 
 def _tab_prove() -> None:
     st.markdown(PROVE_INTRO)
-    col_port, col_draft = st.columns(2)
+    half, _spare = st.columns(2)
+    col_port, col_draft = half.columns(2)
     if col_port.button("Hunt the real port", key="hunt_port"):
         st.session_state["hunt_shown"] = "port"
+    col_port.caption("The Python port Kiro built")
     if col_draft.button("Hunt the wrong draft", key="hunt_draft"):
         st.session_state["hunt_shown"] = "draft"
+    col_draft.caption("A careless first draft that uses round()")
     shown = st.session_state.get("hunt_shown")
     if shown is not None:
         _show_hunt(shown)
